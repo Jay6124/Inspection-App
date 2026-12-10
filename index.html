@@ -7,7 +7,7 @@
 
 <title>Smart Property Performance - Inspection App</title>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js">\</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 
 <style>
 
@@ -90,7 +90,13 @@ button:hover{
 background:#39724f;
 }
 
-https://acrobat.adobe.com/id/urn:aaid:sc:EU:1e6f43a7-07e4-4eca-b43e-efe67dd26fa5
+.checklist-row{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:10px;
+border-bottom:1px solid #eee;
+}
 
 .room{
 border:1px solid #ddd;
@@ -255,7 +261,12 @@ the actions listed above.
 
 <div class="card">
 
-https://acrobat.adobe.com/id/urn:aaid:sc:EU:1e6f43a7-07e4-4eca-b43e-efe67dd26fa5
+<h2>Inspector Signature</h2>
+
+<canvas id="signatureCanvas"
+width="500"
+height="180">
+</canvas>
 
 <br><br>
 
