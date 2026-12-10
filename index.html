@@ -525,7 +525,13 @@ document.getElementById(
 
 const ctx =
 canvas.getContext("2d");
+const tenantCanvas =
+document.getElementById(
+"tenantSignatureCanvas"
+);
 
+const tenantCtx =
+tenantCanvas.getContext("2d");
 let drawing = false;
 
 canvas.addEventListener(
@@ -582,7 +588,60 @@ canvas.height
 );
 
 }
+let tenantDrawing = false;
 
+tenantCanvas.addEventListener(
+"pointerdown",
+()=>{
+tenantDrawing = true;
+}
+);
+
+tenantCanvas.addEventListener(
+"pointerup",
+()=>{
+tenantDrawing = false;
+tenantCtx.beginPath();
+}
+);
+
+tenantCanvas.addEventListener(
+"pointermove",
+(e)=>{
+
+if(!tenantDrawing) return;
+
+const rect =
+tenantCanvas.getBoundingClientRect();
+
+const x =
+e.clientX - rect.left;
+
+const y =
+e.clientY - rect.top;
+
+tenantCtx.lineWidth = 2;
+tenantCtx.lineCap = "round";
+
+tenantCtx.lineTo(x,y);
+tenantCtx.stroke();
+
+tenantCtx.beginPath();
+tenantCtx.moveTo(x,y);
+
+}
+);
+
+function clearTenantSignature(){
+
+tenantCtx.clearRect(
+0,
+0,
+tenantCanvas.width,
+tenantCanvas.height
+);
+
+}
 </script>
 <script>
 
