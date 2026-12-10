@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Property Inspection App</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f5f7fb;
+    padding: 20px;
+}
+
+.container {
+    max-width: 1000px;
+    margin: auto;
+}
+
+.card {
+    background: white;
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.08);
+}
+
+h1,h2 {
+    margin-bottom: 15px;
+}
+
+input,
+textarea,
+select {
+    width: 100%;
+    padding: 10px;
+    margin-top: 6px;
+    margin-bottom: 15px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+}
+
+button {
+    background: #0066cc;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #0052a3;
+}
+
+.room-card {
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    margin-bottom: 15px;
+    padding: 15px;
+}
+
+.preview {
+    width: 120px;
+    height: 90px;
+    object-fit: cover;
+    border-radius: 6px;
+    margin-top: 10px;
+}
+
+.issue {
+    background: #fff5f5;
+    border-left: 4px solid #e53935;
+    padding: 10px;
+    margin-bottom: 10px;
+}
+
+.summary {
+    background: #e8f5e9;
+}
+
+.grid {
+    display: grid;
+    gap: 15px;
+}
+
+@media (min-width:768px){
+    .grid-2{
+        grid-template-columns:1fr 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="card">
+    <h1>Property Inspection Report</h1>
+
+    <div class="grid grid-2">
+        <div>
+            <label>Property Address</label>
+            <input id="address">
+        </div>
+
+        <div>
+            <label>Inspection Date</label>
+            <input id="date" type="date">
+        </div>
+
+        <div>
+            <label>Landlord</label>
+            <input id="landlord">
+        </div>
+
+        <div>
+            <label>Tenant</label>
+            <input id="tenant">
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <h2>Rooms</h2>
+
+    <div id="rooms"></div>
+
+    <button onclick="addRoom()">
+        Add Room
+    </button>
+</div>
+
+<div class="card">
+    <h2>Issues</h2>
+
+    <textarea
+        id="issueText"
+        placeholder="Describe maintenance issues"></textarea>
+
+    <select id="priority">
+        <option>Low</option>
+        <option>Medium</option>
+        <option>High</option>
+    </select>
+
+    <button onclick="addIssue()">
+        Add Issue
+    </button>
+
+    <div id="issuesList"></div>
+</div>
+
+<div class="card summary">
+    <h2>Inspection Summary</h2>
+
+    <textarea
+        id="summary"
+        rows="5"
+        placeholder="Overall property condition..."></textarea>
+</div>
+
+<div class="card">
+
+    <button onclick="saveInspection()">
+        Save Inspection
+    </button>
+
+    <button onclick="loadInspection()">
+        Load Last Inspection
+    </button>
+
+    <button onclick="window.print()">
+        Print Report
+    </button>
+
+</div>
+
+</div>
+
+<script>
+
+let roomCount = 0;
+
+function addRoom(name='') {
+
+    roomCount++;
+
+    const html = `
+      <div class="room-card">
+
+        <input
+            placeholder="Room Name"
+            class="room-name"
+            value="${name}">
+
+        <select class="room-condition">
+
+          <option>Excellent</option>
+          <option selected>Good</option>
+          <option>Fair</option>
+          <option>Poor</option>
+
+        </select>
+
+        <textarea
+          class="room-notes"
+          placeholder="Inspection notes"></textarea>
+
+        <input
+           type="file"
+           accept="image/*"
+           class="room-photo">
+
+        <img class="preview" style="display:none">
+
+      </div>
+    `;
+
+    const div = document.createElement("div");
+    div.innerHTML = html;
+
+    const fileInput = div.querySelector(".room-photo");
+    const preview = div.querySelector(".preview");
+
+    fileInput.addEventListener("change", function(){
+
+        const file=this.files[0];
+
+        if(!file) return;
+
+        const reader=new FileReader();
+
+        reader.onload=(e)=>{
+            preview.src=e.target.result;
+            preview.style.display='block';
+        };
+
+        reader.readAsDataURL(file);
+    });
+
+    document.getElementById('rooms').appendChild(div);
+}
+
+function addIssue(){
+
+    const issue =
+        document.getElementById('issueText').value;
+
+    if(!issue) return;
+
+    const priority =
+        document.getElementById('priority').value;
+
+    const div=document.createElement('div');
+
+    div.className='issue';
+
+    div.innerHTML=`
+        <strong>${priority}</strong><br>
+        ${issue}
+    `;
+
+    document.getElementById('issuesList')
+        .appendChild(div);
+
+    document.getElementById('issueText').value='';
+}
+
+function saveInspection(){
+
+    const rooms=[];
+
+    document.querySelectorAll('.room-card')
+    .forEach(room=>{
+
+        rooms.push({
+
+            name:
+            room.querySelector('.room-name').value,
+
+            condition:
+            room.querySelector('.room-condition').value,
+
+            notes:
+            room.querySelector('.room-notes').value
+
+        });
+    });
+
+    const data={
+
+        address:
+        document.getElementById('address').value,
+
+        date:
+        document.getElementById('date').value,
+
+        landlord:
+        document.getElementById('landlord').value,
+
+        tenant:
+        document.getElementById('tenant').value,
+
+        summary:
+        document.getElementById('summary').value,
+
+        rooms
+    };
+
+    localStorage.setItem(
+        'inspectionReport',
+        JSON.stringify(data)
+    );
+
+    alert('Inspection Saved');
+}
+
+function loadInspection(){
+
+    const data=JSON.parse(
+        localStorage.getItem(
+            'inspectionReport'
+        )
+    );
+
+    if(!data){
+        alert('No saved inspection');
+        return;
+    }
+
+    address.value=data.address;
+    date.value=data.date;
+    landlord.value=data.landlord;
+    tenant.value=data.tenant;
+    summary.value=data.summary;
+
+    document.getElementById('rooms').innerHTML='';
+
+    data.rooms.forEach(room=>{
+
+        addRoom(room.name);
+
+        const latest=
+        document.querySelectorAll('.room-card');
+
+        const current=
+        latest[latest.length-1];
+
+        current.querySelector(
+            '.room-condition'
+        ).value=room.condition;
+
+        current.querySelector(
+            '.room-notes'
+        ).value=room.notes;
+
+    });
+
+    alert('Inspection Loaded');
+}
+
+addRoom('Living Room');
+addRoom('Kitchen');
+addRoom('Bedroom');
+addRoom('Bathroom');
+
+</script>
+
+</body>
+</html>
