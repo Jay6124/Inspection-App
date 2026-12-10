@@ -773,118 +773,255 @@ alert(
 
 async function generatePDF(){
 
-const { jsPDF } =
-window.jspdf;
-
-const pdf =
-new jsPDF();
+const { jsPDF } = window.jspdf;
+const pdf = new jsPDF();
 
 let y = 20;
 
-pdf.setFontSize(20);
+function checkPageBreak(extraSpace = 20){
+    if(y + extraSpace > 270){
+        pdf.addPage();
+        y = 20;
+    }
+}
 
-pdf.text(
-"Smart Property Performance",
-20,
-y
-);
+pdf.setFontSize(18);
+pdf.text("Smart Property Performance",20,y);
 
 y += 10;
 
-pdf.setFontSize(16);
-
-pdf.text(
-"Property Inspection Report",
-20,
-y
-);
+pdf.setFontSize(14);
+pdf.text("Property Inspection Report",20,y);
 
 y += 15;
 
-pdf.setFontSize(10);
+pdf.setFontSize(11);
 
 pdf.text(
-"Inspection Type: " +
-document.getElementById(
-"inspectionType"
-).value,
-20,
-y
+"Inspection Reference: " +
+(document.getElementById("inspectionReference")?.value || ""),
+20,y
 );
 
 y += 8;
 
 pdf.text(
-"Date: " +
-document.getElementById(
-"inspectionDate"
-).value,
-20,
-y
+"Inspection Type: " +
+document.getElementById("inspectionType").value,
+20,y
+);
+
+y += 8;
+
+pdf.text(
+"Inspection Date: " +
+document.getElementById("inspectionDate").value,
+20,y
+);
+
+y += 8;
+
+pdf.text(
+"Next Inspection Due: " +
+(document.getElementById("nextInspection")?.value || ""),
+20,y
 );
 
 y += 8;
 
 pdf.text(
 "Inspector: " +
-document.getElementById(
-"inspector"
-).value,
+document.getElementById("inspector").value,
+20,y
+);
+
+y += 8;
+
+pdf.text(
+"Inspector Printed Name: " +
+(document.getElementById("inspectorPrintedName")?.value || ""),
+20,y
+);
+
+y += 8;
+
+pdf.text(
+"Tenant Printed Name: " +
+(document.getElementById("tenantPrintedName")?.value || ""),
+20,y
+);
+
+y += 12;
+
+pdf.setFontSize(13);
+pdf.text("Property Address",20,y);
+
+y += 8;
+
+pdf.setFontSize(11);
+
+const address =
+pdf.splitTextToSize(
+document.getElementById("address").value,
+170
+);
+
+pdf.text(address,20,y);
+
+y += address.length * 6 + 10;
+
+checkPageBreak();
+
+pdf.setFontSize(13);
+pdf.text("Safety Checks",20,y);
+
+y += 10;
+
+document
+.querySelectorAll("#safetyChecks .checklist-row")
+.forEach(row=>{
+
+checkPageBreak();
+
+const question =
+row.querySelector("span").textContent;
+
+const answer =
+row.querySelector("select").value;
+
+pdf.setFontSize(10);
+pdf.text(
+question + ": " + answer,
+20,
+y
+);
+
+y += 7;
+
+});
+
+y += 10;
+
+checkPageBreak();
+
+pdf.setFontSize(13);
+pdf.text("Room Inspections",20,y);
+
+y += 10;
+
+document
+.querySelectorAll(".room")
+.forEach(room=>{
+
+checkPageBreak(40);
+
+const roomName =
+room.querySelector(".room-name").value;
+
+const condition =
+room.querySelector(".condition").value;
+
+const comments =
+room.querySelector(".room-comments").value;
+
+pdf.setFontSize(11);
+
+pdf.text(
+"Area: " + roomName,
+20,
+y
+);
+
+y += 6;
+
+pdf.text(
+"Condition: " + condition,
+20,
+y
+);
+
+y += 6;
+
+const commentLines =
+pdf.splitTextToSize(
+comments || "No comments",
+160
+);
+
+pdf.text(
+commentLines,
+20,
+y
+);
+
+y += commentLines.length * 5 + 10;
+
+});
+
+checkPageBreak();
+
+pdf.setFontSize(13);
+pdf.text(
+"Actions Required By Tenant",
 20,
 y
 );
 
 y += 8;
 
-pdf.text(
-"Tenant(s): " +
-document.getElementById(
-"tenant"
-).value
-.substring(0,60),
-20,
-y
-);
-
-y += 12;
-
-pdf.text(
-"Property Address:",
-20,
-y
-);
-
-y += 6;
-
-const address =
+const tenantActions =
 pdf.splitTextToSize(
-document.getElementById(
-"address"
-).value,
+document.getElementById("tenantActions").value,
 170
 );
 
 pdf.text(
-address,
+tenantActions,
 20,
 y
 );
 
-y += 20;
+y += tenantActions.length * 6 + 10;
+
+checkPageBreak();
+
+pdf.setFontSize(13);
+pdf.text(
+"Actions Required By Landlord / Agent",
+20,
+y
+);
+
+y += 8;
+
+const landlordActions =
+pdf.splitTextToSize(
+document.getElementById("landlordActions").value,
+170
+);
 
 pdf.text(
-"Summary:",
+landlordActions,
 20,
 y
 );
 
-y += 6;
+y += landlordActions.length * 6 + 10;
+
+checkPageBreak();
+
+pdf.setFontSize(13);
+pdf.text(
+"Inspection Summary",
+20,
+y
+);
+
+y += 8;
 
 const summary =
 pdf.splitTextToSize(
-document.getElementById(
-"summary"
-).value,
+document.getElementById("summary").value,
 170
 );
 
@@ -894,9 +1031,36 @@ summary,
 y
 );
 
-pdf.save(
-"InspectionReport.pdf"
+y += summary.length * 6 + 15;
+
+checkPageBreak();
+
+pdf.setFontSize(13);
+pdf.text(
+"Signatures",
+20,
+y
 );
+
+y += 10;
+
+pdf.text(
+"Inspector: " +
+(document.getElementById("inspectorPrintedName")?.value || ""),
+20,
+y
+);
+
+y += 8;
+
+pdf.text(
+"Tenant: " +
+(document.getElementById("tenantPrintedName")?.value || ""),
+20,
+y
+);
+
+pdf.save("SPP-Inspection-Report.pdf");
 
 }
 
