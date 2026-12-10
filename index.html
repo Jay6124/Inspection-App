@@ -1,12 +1,12 @@
 <!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+<title>Property Inspection Pro</title>
 
-
-
-
-Property Inspection Pro
-
-
+<style>
 
 *{
 margin:0;
@@ -122,86 +122,432 @@ background:#eef6ff;
 margin-top:10px;
 }
 
+</style>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js">\</script>
 
+</head>
 
+<body>
 
+<div class="container">
 
+<div class="card">
 
+<h1>Property Inspection Report</h1>
 
+<label>Inspection Type</label>
 
+<select id="inspectionType">
+<option>Mid-Term Inspection</option>
+<option>Check In</option>
+<option>Check Out</option>
+<option>Inventory</option>
+</select>
 
+<label>Property Address</label>
+<input id="address">
 
+<label>Inspection Date</label>
+<input type="date" id="date">
 
+<label>Inspection Time</label>
+<input type="time" id="time">
 
-Property Inspection Report
+<label>Inspector</label>
+<input id="inspector">
 
-Inspection Type
+<label>Landlord</label>
+<input id="landlord">
 
+<label>Tenant</label>
+<input id="tenant">
 
-Mid-Term Inspection
-Check In
-Check Out
-Inventory
+</div>
 
+<div class="card">
 
-Property Address
+<h2>Rooms</h2>
 
+<div id="rooms"></div>
 
-Inspection Date
-
-
-Inspection Time
-
-
-Inspector
-
-
-Landlord
-
-
-Tenant
-
-
-
-
-
-
-Rooms
-
-
-
-
+<button onclick="addRoom()">
 Add Room
+</button>
 
+</div>
 
+<div class="card">
 
+<h2>Issues & Maintenance</h2>
 
+<textarea id="issueText"
+placeholder="Describe issue"></textarea>
 
+<select id="priority">
+<option>Low</option>
+<option>Medium</option>
+<option>High</option>
+</select>
 
-Issues & Maintenance
-
-
-
-
-Low
-Medium
-High
-
-
-
+<button onclick="addIssue()">
 Add Issue
+</button>
 
+<div id="issuesList"></div>
 
+</div>
 
+<div class="card">
 
-
-
-
-
-Overall Summary
+<h2>Overall Summary</h2>
 
 <textarea
 id="summary"
 rows="5"
-placeholder="Overall property
+placeholder="Overall property condition">
+</textarea>
+
+<div class="summary-box" id="summaryPreview">
+Inspection summary will appear here.
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>Inspector Signature</h2>
+
+<canvas
+id="signature"
+width="350"
+height="150">
+</canvas>
+
+<br>
+
+<button onclick="clearSignature()">
+Clear Signature
+</button>
+
+</div>
+
+<div class="card">
+
+<button onclick="saveInspection()">
+Save Inspection
+</button>
+
+<button onclick="loadInspection()">
+Load Last Inspection
+</button>
+
+<button onclick="generatePDF()">
+Generate PDF
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+let roomCounter=0;
+
+function addRoom(name=''){
+
+const room=document.createElement('div');
+
+room.className='room-card';
+
+room.innerHTML=`
+
+<input
+class="room-name"
+placeholder="Room Name"
+value="${name}">
+
+<select class="room-condition">
+
+<option value="Good">
+🟢 Good
+</option>
+
+<option value="Attention">
+🟡 Requires Attention
+</option>
+
+<option value="Action">
+🔴 Action Required
+</option>
+
+</select>
+
+<textarea
+class="room-notes"
+placeholder="Inspection notes">
+</textarea>
+
+<input
+class="room-photo"
+type="file"
+accept="image/*"
+multiple>
+
+<div class="gallery"></div>
+
+`;
+
+document
+.getElementById('rooms')
+.appendChild(room);
+
+const photoInput=
+room.querySelector('.room-photo');
+
+const gallery=
+room.querySelector('.gallery');
+
+photoInput
+.addEventListener('change',function(){
+
+gallery.innerHTML='';
+
+[...this.files]
+.forEach(file=>{
+
+const reader=
+new FileReader();
+
+reader.onload=function(e){
+
+const img=
+document.createElement('img');
+
+img.src=e.target.result;
+
+img.className='preview';
+
+gallery.appendChild(img);
+
+};
+
+reader.readAsDataURL(file);
+
+});
+
+});
+
+}
+
+addRoom("Living Room");
+addRoom("Kitchen");
+addRoom("Bedroom");
+addRoom("Bathroom");
+
+function addIssue(){
+
+const txt=
+document.getElementById('issueText');
+
+if(!txt.value) return;
+
+const div=
+document.createElement('div');
+
+div.className='issue';
+
+div.innerHTML=`
+<strong>
+${document.getElementById('priority').value}
+</strong><br>
+${txt.value}
+`;
+
+document
+.getElementById('issuesList')
+.appendChild(div);
+
+txt.value='';
+}
+
+function saveInspection(){
+
+const data={
+
+address:
+address.value,
+
+landlord:
+landlord.value,
+
+tenant:
+tenant.value,
+
+inspector:
+inspector.value,
+
+summary:
+summary.value,
+
+date:
+date.value
+
+};
+
+localStorage.setItem(
+'inspectionData',
+JSON.stringify(data)
+);
+
+alert('Inspection Saved');
+}
+
+function loadInspection(){
+
+const data=
+JSON.parse(
+localStorage.getItem(
+'inspectionData'
+));
+
+if(!data){
+alert('No saved inspection');
+return;
+}
+
+address.value=data.address;
+landlord.value=data.landlord;
+tenant.value=data.tenant;
+inspector.value=data.inspector;
+summary.value=data.summary;
+date.value=data.date;
+
+alert('Inspection Loaded');
+}
+
+const canvas=
+document.getElementById('signature');
+
+const ctx=
+canvas.getContext('2d');
+
+let drawing=false;
+
+canvas.addEventListener('pointerdown',()=>{
+drawing=true;
+});
+
+canvas.addEventListener('pointerup',()=>{
+drawing=false;
+ctx.beginPath();
+});
+
+canvas.addEventListener('pointermove',(e)=>{
+
+if(!drawing) return;
+
+const rect=
+canvas.getBoundingClientRect();
+
+const x=e.clientX-rect.left;
+const y=e.clientY-rect.top;
+
+ctx.lineWidth=2;
+ctx.lineCap='round';
+
+ctx.lineTo(x,y);
+ctx.stroke();
+
+ctx.beginPath();
+ctx.moveTo(x,y);
+
+});
+
+function clearSignature(){
+
+ctx.clearRect(
+0,
+0,
+canvas.width,
+canvas.height
+);
+
+}
+
+summary.addEventListener('input',()=>{
+
+summaryPreview.innerHTML=
+summary.value ||
+'Inspection summary will appear here.';
+
+});
+
+async function generatePDF(){
+
+const {jsPDF}=window.jspdf;
+
+const pdf=new jsPDF();
+
+pdf.setFontSize(18);
+
+pdf.text(
+'Property Inspection Report',
+20,
+20
+);
+
+pdf.setFontSize(11);
+
+pdf.text(
+'Address: '+address.value,
+20,
+40
+);
+
+pdf.text(
+'Inspector: '+inspector.value,
+20,
+50
+);
+
+pdf.text(
+'Tenant: '+tenant.value,
+20,
+60
+);
+
+pdf.text(
+'Landlord: '+landlord.value,
+20,
+70
+);
+
+pdf.text(
+'Date: '+date.value,
+20,
+80
+);
+
+pdf.text(
+'Summary:',
+20,
+100
+);
+
+pdf.text(
+summary.value || '',
+20,
+110
+);
+
+pdf.save(
+'Inspection-Report.pdf'
+);
+
+}
+
+</script>
+
+</body>
+</html>
