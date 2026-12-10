@@ -1,10 +1,13 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Property Inspection Pro</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Smart Property Performance - Inspection App</title>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js">\</script>
 
 <style>
 
@@ -16,12 +19,12 @@ font-family:Arial,sans-serif;
 }
 
 body{
-background:#f4f6f9;
+background:#f4f7f8;
 padding:15px;
 }
 
 .container{
-max-width:1000px;
+max-width:900px;
 margin:auto;
 }
 
@@ -30,16 +33,32 @@ background:#fff;
 padding:20px;
 border-radius:12px;
 margin-bottom:20px;
-box-shadow:0 2px 8px rgba(0,0,0,0.08);
+box-shadow:0 2px 8px rgba(0,0,0,.08);
 }
 
-h1,h2{
-margin-bottom:15px;
+.logo{
+display:block;
+margin:auto;
+max-width:300px;
+width:100%;
+}
+
+.company-title{
+text-align:center;
+margin-top:10px;
+color:#f47c20;
+}
+
+.company-sub{
+text-align:center;
+margin-bottom:20px;
+color:#4a8a63;
 }
 
 label{
 display:block;
-margin-bottom:5px;
+margin-top:10px;
+margin-bottom:4px;
 font-weight:bold;
 }
 
@@ -48,13 +67,17 @@ textarea,
 select{
 width:100%;
 padding:12px;
-margin-bottom:12px;
 border:1px solid #ddd;
 border-radius:8px;
+margin-bottom:10px;
+}
+
+textarea{
+resize:vertical;
 }
 
 button{
-background:#0066cc;
+background:#4a8a63;
 color:white;
 border:none;
 padding:12px 18px;
@@ -64,67 +87,57 @@ margin:5px;
 }
 
 button:hover{
-background:#004fa3;
+background:#39724f;
 }
 
-.room-card{
+.checklist-row{
+display:flex;
+justify-content:space-between;
+align-items:center;
+padding:10px;
+border-bottom:1px solid #eee;
+}
+
+.room{
 border:1px solid #ddd;
 padding:15px;
 border-radius:10px;
-margin-bottom:15px;
+margin-top:15px;
 }
 
 .gallery{
 display:flex;
-flex-wrap:wrap;
 gap:10px;
+flex-wrap:wrap;
 margin-top:10px;
 }
 
-.preview{
-width:120px;
-height:90px;
+.gallery img{
+width:100px;
+height:100px;
 object-fit:cover;
 border-radius:8px;
 border:1px solid #ddd;
 }
 
-.issue{
-padding:10px;
-border-left:5px solid red;
-background:#fff4f4;
-margin-bottom:10px;
-}
-
-.good{
-background:#d4edda;
-}
-
-.attention{
-background:#fff3cd;
-}
-
-.action{
-background:#f8d7da;
-}
-
 canvas{
-border:1px solid #ddd;
+border:1px solid #ccc;
 background:white;
 border-radius:8px;
+width:100%;
+max-width:500px;
+height:180px;
 touch-action:none;
 }
 
-.summary-box{
-padding:15px;
-border-radius:10px;
-background:#eef6ff;
-margin-top:10px;
+.footer{
+text-align:center;
+color:#666;
+font-size:12px;
+padding:20px;
 }
 
 </style>
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js">\</script>
 
 </head>
 
@@ -134,7 +147,22 @@ margin-top:10px;
 
 <div class="card">
 
-<h1>Property Inspection Report</h1>
+<img src="IMG_0721.jpeg"
+class="logo">
+
+<h1 class="company-title">
+Smart Property Performance
+</h1>
+
+<p class="company-sub">
+Property Inspection Report
+</p>
+
+</div>
+
+<div class="card">
+
+<h2>Inspection Details</h2>
 
 <label>Inspection Type</label>
 
@@ -146,71 +174,88 @@ margin-top:10px;
 </select>
 
 <label>Property Address</label>
-<input id="address">
+<textarea id="address"></textarea>
 
 <label>Inspection Date</label>
-<input type="date" id="date">
+<input type="date" id="inspectionDate">
 
-<label>Inspection Time</label>
-<input type="time" id="time">
-
-<label>Inspector</label>
+<label>Inspection Performed By</label>
 <input id="inspector">
 
-<label>Landlord</label>
-<input id="landlord">
+<label>Landlord / Agent Contact Details</label>
+<textarea id="agent"></textarea>
 
-<label>Tenant</label>
-<input id="tenant">
+<label>Tenant Name(s)</label>
+<textarea id="tenant"></textarea>
 
 </div>
 
 <div class="card">
 
-<h2>Rooms</h2>
+<h2>Safety Checks</h2>
 
-<div id="rooms"></div>
+<div id="safetyChecks"></div>
+
+</div>
+
+<div class="card">
+
+<h2>Room Inspections</h2>
+
+<div id="roomsContainer"></div>
 
 <button onclick="addRoom()">
 Add Room
 </button>
 
 </div>
-
 <div class="card">
 
-<h2>Issues & Maintenance</h2>
+<h2>Action Required By Tenant</h2>
 
-<textarea id="issueText"
-placeholder="Describe issue"></textarea>
-
-<select id="priority">
-<option>Low</option>
-<option>Medium</option>
-<option>High</option>
-</select>
-
-<button onclick="addIssue()">
-Add Issue
-</button>
-
-<div id="issuesList"></div>
+<textarea
+id="tenantActions"
+rows="6"
+placeholder="List actions that the tenant needs to complete">
+</textarea>
 
 </div>
 
 <div class="card">
 
-<h2>Overall Summary</h2>
+<h2>Action Required By Landlord / Agent</h2>
+
+<textarea
+id="landlordActions"
+rows="6"
+placeholder="List actions that the landlord or agent needs to complete">
+</textarea>
+
+</div>
+
+<div class="card">
+
+<h2>Inspection Summary</h2>
 
 <textarea
 id="summary"
-rows="5"
-placeholder="Overall property condition">
+rows="8"
+placeholder="Overall property condition and comments">
 </textarea>
 
-<div class="summary-box" id="summaryPreview">
-Inspection summary will appear here.
 </div>
+
+<div class="card">
+
+<h2>Agreement</h2>
+
+<p>
+
+I/We agree that this report reflects the condition of the
+property at the time of inspection and agree to undertake
+the actions listed above.
+
+</p>
 
 </div>
 
@@ -218,13 +263,12 @@ Inspection summary will appear here.
 
 <h2>Inspector Signature</h2>
 
-<canvas
-id="signature"
-width="350"
-height="150">
+<canvas id="signatureCanvas"
+width="500"
+height="180">
 </canvas>
 
-<br>
+<br><br>
 
 <button onclick="clearSignature()">
 Clear Signature
@@ -239,100 +283,188 @@ Save Inspection
 </button>
 
 <button onclick="loadInspection()">
-Load Last Inspection
+Load Inspection
 </button>
 
 <button onclick="generatePDF()">
-Generate PDF
+Generate PDF Report
 </button>
 
 </div>
+
+<div class="footer">
+
+Smart Property Performance © 2026
 
 </div>
 
 <script>
 
-let roomCounter=0;
+const safetyQuestions = [
 
-function addRoom(name=''){
+"Smoke alarms in place and working",
 
-const room=document.createElement('div');
+"Carbon monoxide alarms in place and working",
 
-room.className='room-card';
+"Landlord appliances safe and operational",
 
-room.innerHTML=`
+"Fire escape routes clear",
 
-<input
-class="room-name"
-placeholder="Room Name"
-value="${name}">
+"Door locks working correctly",
 
-<select class="room-condition">
+"Security alarms tested"
 
-<option value="Good">
+];
+
+const safetyContainer =
+document.getElementById(
+"safetyChecks"
+);
+
+safetyQuestions.forEach(question=>{
+
+const row =
+document.createElement("div");
+
+row.className =
+"checklist-row";
+
+row.innerHTML =
+
+`<span>${question}</span>
+
+<select>
+
+<option>Yes</option>
+
+<option>No</option>
+
+<option>N/A</option>
+
+</select>`;
+
+safetyContainer.appendChild(row);
+
+});
+
+</script>
+function addRoom(roomName = ""){
+
+const room =
+document.createElement("div");
+
+room.className = "room";
+
+room.innerHTML = `
+
+Area / Room
+
+
+
+Select Area
+Hallway
+Living Room
+Kitchen
+Bedroom 1
+Bedroom 2
+Bedroom 3
+Bathroom
+WC
+Garden
+Garage
+Exterior Front
+Exterior Rear
+Additional Room
+
+
+
+Condition
+
+
+
 🟢 Good
-</option>
 
-<option value="Attention">
 🟡 Requires Attention
-</option>
 
-<option value="Action">
 🔴 Action Required
-</option>
 
-</select>
 
-<textarea
-class="room-notes"
-placeholder="Inspection notes">
-</textarea>
 
-<input
-class="room-photo"
-type="file"
-accept="image/*"
-multiple>
+Comments
 
-<div class="gallery"></div>
+
+
+
+Photos (maximum 3)
+
+
+
+
 
 `;
 
 document
-.getElementById('rooms')
+.getElementById(
+"roomsContainer"
+)
 .appendChild(room);
 
-const photoInput=
-room.querySelector('.room-photo');
+const photoInput =
+room.querySelector(
+".room-photos"
+);
 
-const gallery=
-room.querySelector('.gallery');
+const gallery =
+room.querySelector(
+".gallery"
+);
 
-photoInput
-.addEventListener('change',function(){
+photoInput.addEventListener(
+"change",
+function(){
 
-gallery.innerHTML='';
+if(this.files.length > 3){
 
-[...this.files]
+alert(
+"Maximum 3 photos per room. Create another room if additional photos are required."
+);
+
+this.value="";
+
+gallery.innerHTML="";
+
+return;
+
+}
+
+gallery.innerHTML="";
+
+Array.from(this.files)
 .forEach(file=>{
 
-const reader=
+const reader =
 new FileReader();
 
-reader.onload=function(e){
+reader.onload =
+function(e){
 
-const img=
-document.createElement('img');
+const img =
+document.createElement(
+"img"
+);
 
-img.src=e.target.result;
+img.src =
+e.target.result;
 
-img.className='preview';
-
-gallery.appendChild(img);
+gallery.appendChild(
+img
+);
 
 };
 
-reader.readAsDataURL(file);
+reader.readAsDataURL(
+file
+);
 
 });
 
@@ -342,212 +474,215 @@ reader.readAsDataURL(file);
 
 addRoom("Living Room");
 addRoom("Kitchen");
-addRoom("Bedroom");
 addRoom("Bathroom");
 
-function addIssue(){
+const canvas =
+document.getElementById(
+"signatureCanvas"
+);
 
-const txt=
-document.getElementById('issueText');
+const ctx =
+canvas.getContext("2d");
 
-if(!txt.value) return;
+let drawing = false;
 
-const div=
-document.createElement('div');
-
-div.className='issue';
-
-div.innerHTML=`
-<strong>
-${document.getElementById('priority').value}
-</strong><br>
-${txt.value}
-`;
-
-document
-.getElementById('issuesList')
-.appendChild(div);
-
-txt.value='';
+canvas.addEventListener(
+"pointerdown",
+()=>{
+drawing = true;
 }
+);
 
+canvas.addEventListener(
+"pointerup",
+()=>{
+drawing = false;
+ctx.beginPath();
+}
+);
+
+canvas.addEventListener(
+"pointermove",
+(e)=>{
+
+if(!drawing) return;
+
+const rect =
+canvas.getBoundingClientRect();
+
+const x =
+e.clientX -
+rect.left;
+
+const y =
+e.clientY -
+rect.top;
+
+ctx.lineWidth = 2;
+ctx.lineCap = "round";
+
+ctx.lineTo(x,y);
+ctx.stroke();
 function saveInspection(){
 
-const data={
+const data = {
+
+inspectionType:
+document.getElementById(
+"inspectionType"
+).value,
 
 address:
-address.value,
+document.getElementById(
+"address"
+).value,
 
-landlord:
-landlord.value,
-
-tenant:
-tenant.value,
+inspectionDate:
+document.getElementById(
+"inspectionDate"
+).value,
 
 inspector:
-inspector.value,
+document.getElementById(
+"inspector"
+).value,
+
+agent:
+document.getElementById(
+"agent"
+).value,
+
+tenant:
+document.getElementById(
+"tenant"
+).value,
+
+tenantActions:
+document.getElementById(
+"tenantActions"
+).value,
+
+landlordActions:
+document.getElementById(
+"landlordActions"
+).value,
 
 summary:
-summary.value,
-
-date:
-date.value
+document.getElementById(
+"summary"
+).value
 
 };
 
 localStorage.setItem(
-'inspectionData',
+"inspectionData",
 JSON.stringify(data)
 );
 
-alert('Inspection Saved');
+alert(
+"Inspection saved successfully"
+);
+
 }
 
 function loadInspection(){
 
-const data=
+const data =
 JSON.parse(
 localStorage.getItem(
-'inspectionData'
-));
+"inspectionData"
+)
+);
 
 if(!data){
-alert('No saved inspection');
+
+alert(
+"No inspection saved"
+);
+
 return;
+
 }
 
-address.value=data.address;
-landlord.value=data.landlord;
-tenant.value=data.tenant;
-inspector.value=data.inspector;
-summary.value=data.summary;
-date.value=data.date;
+document.getElementById(
+"inspectionType"
+).value =
+data.inspectionType || "";
 
-alert('Inspection Loaded');
-}
+document.getElementById(
+"address"
+).value =
+data.address || "";
 
-const canvas=
-document.getElementById('signature');
+document.getElementById(
+"inspectionDate"
+).value =
+data.inspectionDate || "";
 
-const ctx=
-canvas.getContext('2d');
+document.getElementById(
+"inspector"
+).value =
+data.inspector || "";
 
-let drawing=false;
+document.getElementById(
+"agent"
+).value =
+data.agent || "";
 
-canvas.addEventListener('pointerdown',()=>{
-drawing=true;
-});
+document.getElementById(
+"tenant"
+).value =
+data.tenant || "";
 
-canvas.addEventListener('pointerup',()=>{
-drawing=false;
-ctx.beginPath();
-});
+document.getElementById(
+"tenantActions"
+).value =
+data.tenantActions || "";
 
-canvas.addEventListener('pointermove',(e)=>{
+document.getElementById(
+"landlordActions"
+).value =
+data.landlordActions || "";
 
-if(!drawing) return;
+document.getElementById(
+"summary"
+).value =
+data.summary || "";
 
-const rect=
-canvas.getBoundingClientRect();
-
-const x=e.clientX-rect.left;
-const y=e.clientY-rect.top;
-
-ctx.lineWidth=2;
-ctx.lineCap='round';
-
-ctx.lineTo(x,y);
-ctx.stroke();
-
-ctx.beginPath();
-ctx.moveTo(x,y);
-
-});
-
-function clearSignature(){
-
-ctx.clearRect(
-0,
-0,
-canvas.width,
-canvas.height
+alert(
+"Inspection loaded"
 );
 
 }
-
-summary.addEventListener('input',()=>{
-
-summaryPreview.innerHTML=
-summary.value ||
-'Inspection summary will appear here.';
-
-});
 
 async function generatePDF(){
 
-const {jsPDF}=window.jspdf;
+const { jsPDF } =
+window.jspdf;
 
-const pdf=new jsPDF();
+const pdf =
+new jsPDF();
 
-pdf.setFontSize(18);
+let y = 20;
 
-pdf.text(
-'Property Inspection Report',
-20,
-20
-);
-
-pdf.setFontSize(11);
+pdf.setFontSize(20);
 
 pdf.text(
-'Address: '+address.value,
+"Smart Property Performance",
 20,
-40
+y
 );
+
+y += 10;
+
+pdf.setFontSize(16);
 
 pdf.text(
-'Inspector: '+inspector.value,
+"Property Inspection Report",
 20,
-50
+y
 );
 
-pdf.text(
-'Tenant: '+tenant.value,
-20,
-60
-);
+y += 15;
 
-pdf.text(
-'Landlord: '+landlord.value,
-20,
-70
-);
-
-pdf.text(
-'Date: '+date.value,
-20,
-80
-);
-
-pdf.text(
-'Summary:',
-20,
-100
-);
-
-pdf.text(
-summary.value || '',
-20,
-110
-);
-
-pdf.save(
-'Inspection-Report.pdf'
-);
-
-}
-
-</script>
-
-</body>
-</html>
+pdf.setFontSize(10
