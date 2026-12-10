@@ -176,13 +176,15 @@ Property Inspection Report
 
 <h2>Inspection Details</h2>
 
-<label>Inspection Type</label>
+<label>Inspection Reference</label>
+<input id="inspectionReference" readonly>
 
+<label>Inspection Type</label>
 <select id="inspectionType">
-<option>Mid-Term Inspection</option>
-<option>Check In</option>
-<option>Check Out</option>
-<option>Inventory</option>
+    <option>Mid-Term Inspection</option>
+    <option>Check In</option>
+    <option>Check Out</option>
+    <option>Inventory</option>
 </select>
 
 <label>Property Address</label>
@@ -190,6 +192,9 @@ Property Inspection Report
 
 <label>Inspection Date</label>
 <input type="date" id="inspectionDate">
+
+<label>Next Inspection Due</label>
+<input type="date" id="nextInspection" required>
 
 <label>Inspection Performed By</label>
 <input id="inspector">
@@ -275,6 +280,16 @@ the actions listed above.
 
 <h2>Inspector Signature</h2>
 
+<label for="inspectorPrintedName">
+Inspector Printed Name
+</label>
+
+<input
+type="text"
+id="inspectorPrintedName"
+placeholder="Enter inspector name"
+required>
+
 <canvas id="signatureCanvas"
 width="500"
 height="180">
@@ -290,6 +305,44 @@ Clear Inspector Signature
 
 <h2>Tenant Signature</h2>
 
+<label for="tenantPrintedName">
+Tenant Printed Name
+</label>
+
+<input
+type="text"
+id="tenantPrintedName"
+placeholder="Enter tenant name"
+required>
+
+<canvas id="tenantSignatureCanvas"
+width="500"
+height="180">
+</canvas>
+
+<br><br>
+
+<button onclick="clearTenantSignature()">
+Clear Tenant Signature
+</button>
+
+<br><br>
+
+<button onclick="clearSignature()">
+Clear Inspector Signature
+</button>
+
+<hr style="margin:20px 0;">
+
+<h2>Tenant Signature</h2>
+<label for="tenantPrintedName">Tenant Printed Name</label>
+<input
+    type="text"
+    id="tenantPrintedName"
+    class="form-control"
+    placeholder="Enter tenant name"
+    required
+>
 <canvas id="tenantSignatureCanvas"
 width="500"
 height="180">
@@ -642,68 +695,28 @@ tenantCanvas.height
 </script>
 <script>
 
-function saveInspection(){
+function generateReference(){
 
-const data = {
+const today = new Date();
 
-inspectionType:
-document.getElementById(
-"inspectionType"
-).value,
+const yyyy = today.getFullYear();
 
-address:
-document.getElementById(
-"address"
-).value,
+const mm =
+String(today.getMonth() + 1)
+.padStart(2,"0");
 
-inspectionDate:
-document.getElementById(
-"inspectionDate"
-).value,
+const dd =
+String(today.getDate())
+.padStart(2,"0");
 
-inspector:
-document.getElementById(
-"inspector"
-).value,
-
-agent:
-document.getElementById(
-"agent"
-).value,
-
-tenant:
-document.getElementById(
-"tenant"
-).value,
-
-tenantActions:
-document.getElementById(
-"tenantActions"
-).value,
-
-landlordActions:
-document.getElementById(
-"landlordActions"
-).value,
-
-summary:
-document.getElementById(
-"summary"
-).value
-
-};
-
-localStorage.setItem(
-"inspectionData",
-JSON.stringify(data)
-);
-
-alert(
-"Inspection saved successfully"
-);
+return `SPP-${yyyy}${mm}${dd}-001`;
 
 }
 
+document.getElementById(
+"inspectionReference"
+).value =
+generateReference();
 function loadInspection(){
 
 const data =
@@ -724,6 +737,11 @@ return;
 }
 
 document.getElementById(
+"inspectionReference"
+).value =
+data.inspectionReference || "";
+
+document.getElementById(
 "inspectionType"
 ).value =
 data.inspectionType || "";
@@ -739,9 +757,24 @@ document.getElementById(
 data.inspectionDate || "";
 
 document.getElementById(
+"nextInspection"
+).value =
+data.nextInspection || "";
+
+document.getElementById(
 "inspector"
 ).value =
 data.inspector || "";
+
+document.getElementById(
+"inspectorPrintedName"
+).value =
+data.inspectorPrintedName || "";
+
+document.getElementById(
+"tenantPrintedName"
+).value =
+data.tenantPrintedName || "";
 
 document.getElementById(
 "agent"
