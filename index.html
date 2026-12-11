@@ -1080,6 +1080,56 @@ pdf.text(
 y
 );
 
+const inspectorSignature =
+document.getElementById(
+"signatureCanvas"
+);
+
+const inspectorImage =
+inspectorSignature.toDataURL(
+"image/png"
+);
+
+pdf.text(
+"Inspector Signature:",
+20,
+250
+);
+
+pdf.addImage(
+inspectorImage,
+"PNG",
+20,
+255,
+60,
+20
+);
+
+const tenantSignature =
+document.getElementById(
+"tenantSignatureCanvas"
+);
+
+const tenantImage =
+tenantSignature.toDataURL(
+"image/png"
+);
+
+pdf.text(
+"Tenant Signature:",
+100,
+250
+);
+
+pdf.addImage(
+tenantImage,
+"PNG",
+100,
+255,
+60,
+20
+);
+
 pdf.save("SPP-Inspection-Report.pdf");
 
 }
