@@ -353,9 +353,13 @@ Clear Tenant Signature
 Load Inspection
 </button>
 
-<button onclick="generatePDF()">
-Generate PDF Report
+<button onclick="printReport()">
+Save / Print Report
 </button>
+
+function printReport(){
+    window.print();
+}
 
 </div>
 
