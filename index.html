@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    
+
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#4a8a63">
 
@@ -10,7 +10,7 @@
 
 <title>Smart Property Performance - Inspection App</title>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js">\</script>
 
 <style>
 
@@ -20,23 +20,25 @@ padding:0;
 box-sizing:border-box;
 font-family:Arial,sans-serif;
 }
-<script>
 
-if ('serviceWorker' in navigator) {
-
-  navigator.serviceWorker
-    .register('service-worker.js')
-    .then(() => {
-
-      console.log(
-        'Service Worker Registered'
-      );
-
-    });
-
+body{
+background:#f4f7f8;
+padding:15px;
 }
 
-</script>
+/* rest of your CSS */
+
+</style>
+
+</head>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
 
 body{
 background:#f4f7f8;
@@ -1138,6 +1140,24 @@ pdf.save("SPP-Inspection-Report.pdf");
 
 </script>
 
-</body>
+<script>
 
+if ('serviceWorker' in navigator) {
+
+  navigator.serviceWorker
+    .register('service-worker.js')
+    .then(() => {
+
+      console.log(
+        'Service Worker Registered'
+      );
+
+    });
+
+}
+
+</script>
+
+</body>
 </html>
+
