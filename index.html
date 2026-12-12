@@ -691,24 +691,6 @@ tenantCanvas.height
 </script>
 <script>
 
-function generateReference(){
-
-const today = new Date();
-
-const yyyy = today.getFullYear();
-
-const mm =
-String(today.getMonth() + 1)
-.padStart(2,"0");
-
-const dd =
-String(today.getDate())
-.padStart(2,"0");
-
-return `SPP-${yyyy}${mm}${dd}-001`;
-
-}
-
 document.getElementById(
 "inspectionReference"
 ).value =
