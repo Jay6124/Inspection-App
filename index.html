@@ -10,10 +10,6 @@
 
 <title>Smart Property Performance - Inspection App</title>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-
-
-
 <style>
 
 *{
@@ -338,6 +334,10 @@ width="500"
 height="180">
 </canvas>
 
+<button onclick="clearTenantSignature()">
+Clear Tenant Signature
+</button>
+
 <label for="tenantSignatureDate">
 Tenant Signature Date
 </label>
@@ -345,19 +345,6 @@ Tenant Signature Date
 <input
 type="date"
 id="tenantSignatureDate">
-
-<br><br>
-
-<button onclick="clearTenantSignature()">
-Clear Tenant Signature
-</button>
-
-<br><br>
-
-<button onclick="printReport()">
-Print Report
-</button>
-
 
 </div>
 
